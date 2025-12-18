@@ -40,6 +40,25 @@ export const contratosAPI = {
   delete: (id) => api.delete(`/contratos/${id}`),
 };
 
+// Empleados API
+export const empleadosAPI = {
+  getAll: () => api.get('/empleados'),
+  getById: (id) => api.get(`/empleados/${id}`),
+  create: (data) => api.post('/empleados', data),
+  update: (id, data) => api.put(`/empleados/${id}`, data),
+  delete: (id) => api.delete(`/empleados/${id}`),
+};
+
+// Accidentes API
+export const accidentesAPI = {
+  getAll: () => api.get('/accidentes'),
+  getById: (id) => api.get(`/accidentes/${id}`),
+  create: (data) => api.post('/accidentes', data),
+  update: (id, data) => api.put(`/accidentes/${id}`, data),
+  delete: (id) => api.delete(`/accidentes/${id}`),
+  getByEmpleado: (empleadoId) => api.get(`/empleados/${empleadoId}/accidentes`),
+};
+
 export default api;
 
 

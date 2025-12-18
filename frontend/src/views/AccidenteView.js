@@ -4,61 +4,44 @@
  * Registra siniestros: danos a propiedad o lesiones sufridas por empleados
  */
 import React, { useState, useEffect } from 'react';
-import { accidentesAPI, empleadosAPI } from '../services/api';
+import { accidentesAPI } from '../services/api';
 
 const AccidenteView = () => {
   const [accidentes, setAccidentes] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({
-    empleado_id: '',
-    fecha: '',
+    empleado_nombre: '',
     tipo_accidente: '',
+    fecha_incidente: '',
     descripcion: '',
-    gravedad: '',
-    estado: 'reportado',
+    ubicacion: '',
   });
 
-  const tiposAccidente = [
-    { value: 'dano_propiedad', label: 'Dano a Propiedad' },
-    { value: 'lesion_leve', label: 'Lesion Leve' },
-    { value: 'lesion_grave', label: 'Lesion Grave' },
-    { value: 'incidente_quimico', label: 'Incidente con Quimicos' },
-    { value: 'caida', label: 'Caida' },
-    { value: 'otro', label: 'Otro' },
-  ];
-
-  const gravedades = [
-    { value: 'leve', label: 'Leve' },
-    { value: 'moderado', label: 'Moderado' },
-    { value: 'grave', label: 'Grave' },
-  ];
-
-  const estados = [
-    { value: 'reportado', label: 'Reportado' },
-    { value: 'en_investigacion', label: 'En Investigacion' },
-    { value: 'resuelto', label: 'Resuelto' },
+  const tiposAccidenteSugeridos = [
+    'Laboral',
+    'Dano Material',
+    'Caida',
+    'Lesion Leve',
+    'Lesion Grave',
+    'Incidente con Quimicos',
+    'Otro',
   ];
 
   useEffect(() => {
-    loadData();
+    loadAccidentes();
   }, []);
 
-  const loadData = async () => {
+  const loadAccidentes = async () => {
     try {
       setLoading(true);
-      const [accidentesRes, empleadosRes] = await Promise.all([
-        accidentesAPI.getAll(),
-        empleadosAPI.getAll(),
-      ]);
-      setAccidentes(accidentesRes.data);
-      setEmpleados(empleadosRes.data);
+      const response = await accidentesAPI.getAll();
+      setAccidentes(response.data);
       setError(null);
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al cargar datos');
+      setError(err.response?.data?.error || 'Error al cargar accidentes');
     } finally {
       setLoading(false);
     }
@@ -78,8 +61,11 @@ const AccidenteView = () => {
       setSuccess(null);
 
       const dataToSend = {
-        ...formData,
-        empleado_id: parseInt(formData.empleado_id),
+        empleado_nombre: formData.empleado_nombre,
+        tipo_accidente: formData.tipo_accidente,
+        fecha_incidente: formData.fecha_incidente,
+        descripcion: formData.descripcion || null,
+        ubicacion: formData.ubicacion || null,
       };
 
       if (editingId) {
@@ -91,7 +77,7 @@ const AccidenteView = () => {
       }
 
       resetForm();
-      loadData();
+      loadAccidentes();
     } catch (err) {
       setError(err.response?.data?.error || 'Error al guardar accidente');
     }
@@ -100,12 +86,11 @@ const AccidenteView = () => {
   const handleEdit = (accidente) => {
     setEditingId(accidente.id);
     setFormData({
-      empleado_id: accidente.empleado_id.toString(),
-      fecha: accidente.fecha,
+      empleado_nombre: accidente.empleado_nombre,
       tipo_accidente: accidente.tipo_accidente,
-      descripcion: accidente.descripcion,
-      gravedad: accidente.gravedad,
-      estado: accidente.estado,
+      fecha_incidente: accidente.fecha_incidente,
+      descripcion: accidente.descripcion || '',
+      ubicacion: accidente.ubicacion || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -119,7 +104,7 @@ const AccidenteView = () => {
       setError(null);
       await accidentesAPI.delete(id);
       setSuccess('Accidente eliminado correctamente');
-      loadData();
+      loadAccidentes();
     } catch (err) {
       setError(err.response?.data?.error || 'Error al eliminar accidente');
     }
@@ -128,46 +113,12 @@ const AccidenteView = () => {
   const resetForm = () => {
     setEditingId(null);
     setFormData({
-      empleado_id: '',
-      fecha: '',
+      empleado_nombre: '',
       tipo_accidente: '',
+      fecha_incidente: '',
       descripcion: '',
-      gravedad: '',
-      estado: 'reportado',
+      ubicacion: '',
     });
-  };
-
-  const getEmpleadoNombre = (empleadoId) => {
-    const empleado = empleados.find((e) => e.id === empleadoId);
-    return empleado ? `${empleado.nombre} ${empleado.apellido}` : 'Desconocido';
-  };
-
-  const getTipoAccidenteLabel = (tipo) => {
-    const found = tiposAccidente.find((t) => t.value === tipo);
-    return found ? found.label : tipo;
-  };
-
-  const getGravedadLabel = (gravedad) => {
-    const found = gravedades.find((g) => g.value === gravedad);
-    return found ? found.label : gravedad;
-  };
-
-  const getEstadoLabel = (estado) => {
-    const found = estados.find((e) => e.value === estado);
-    return found ? found.label : estado;
-  };
-
-  const getGravedadClass = (gravedad) => {
-    switch (gravedad) {
-      case 'leve':
-        return { backgroundColor: '#27ae60', color: 'white', padding: '3px 8px', borderRadius: '4px' };
-      case 'moderado':
-        return { backgroundColor: '#f39c12', color: 'white', padding: '3px 8px', borderRadius: '4px' };
-      case 'grave':
-        return { backgroundColor: '#e74c3c', color: 'white', padding: '3px 8px', borderRadius: '4px' };
-      default:
-        return {};
-    }
   };
 
   if (loading) {
@@ -184,48 +135,44 @@ const AccidenteView = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Empleado:</label>
-            <select
-              name="empleado_id"
-              value={formData.empleado_id}
-              onChange={handleInputChange}
-              required
-            >
-              <option value="">Seleccione un empleado</option>
-              {empleados.map((empleado) => (
-                <option key={empleado.id} value={empleado.id}>
-                  {empleado.nombre} {empleado.apellido} - {empleado.cargo}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Fecha del Accidente:</label>
+            <label>Nombre del Empleado:</label>
             <input
-              type="date"
-              name="fecha"
-              value={formData.fecha}
+              type="text"
+              name="empleado_nombre"
+              value={formData.empleado_nombre}
               onChange={handleInputChange}
               required
+              placeholder="Ej: Juan Perez"
             />
           </div>
 
           <div className="form-group">
             <label>Tipo de Accidente:</label>
-            <select
+            <input
+              type="text"
               name="tipo_accidente"
               value={formData.tipo_accidente}
               onChange={handleInputChange}
               required
-            >
-              <option value="">Seleccione el tipo</option>
-              {tiposAccidente.map((tipo) => (
-                <option key={tipo.value} value={tipo.value}>
-                  {tipo.label}
-                </option>
+              list="tipos-accidente"
+              placeholder="Ej: Laboral, Dano Material"
+            />
+            <datalist id="tipos-accidente">
+              {tiposAccidenteSugeridos.map((tipo) => (
+                <option key={tipo} value={tipo} />
               ))}
-            </select>
+            </datalist>
+          </div>
+
+          <div className="form-group">
+            <label>Fecha del Incidente:</label>
+            <input
+              type="date"
+              name="fecha_incidente"
+              value={formData.fecha_incidente}
+              onChange={handleInputChange}
+              required
+            />
           </div>
 
           <div className="form-group">
@@ -234,43 +181,20 @@ const AccidenteView = () => {
               name="descripcion"
               value={formData.descripcion}
               onChange={handleInputChange}
-              required
               placeholder="Describa detalladamente lo ocurrido..."
               rows="4"
             />
           </div>
 
           <div className="form-group">
-            <label>Gravedad:</label>
-            <select
-              name="gravedad"
-              value={formData.gravedad}
+            <label>Ubicacion:</label>
+            <input
+              type="text"
+              name="ubicacion"
+              value={formData.ubicacion}
               onChange={handleInputChange}
-              required
-            >
-              <option value="">Seleccione la gravedad</option>
-              {gravedades.map((g) => (
-                <option key={g.value} value={g.value}>
-                  {g.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>Estado:</label>
-            <select
-              name="estado"
-              value={formData.estado}
-              onChange={handleInputChange}
-              required
-            >
-              {estados.map((e) => (
-                <option key={e.value} value={e.value}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
+              placeholder="Ej: Edificio A, Planta 2"
+            />
           </div>
 
           <div className="button-group">
@@ -293,18 +217,17 @@ const AccidenteView = () => {
             <tr>
               <th>ID</th>
               <th>Empleado</th>
-              <th>Fecha</th>
               <th>Tipo</th>
+              <th>Fecha</th>
               <th>Descripcion</th>
-              <th>Gravedad</th>
-              <th>Estado</th>
+              <th>Ubicacion</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             {accidentes.length === 0 ? (
               <tr>
-                <td colSpan="8" style={{ textAlign: 'center' }}>
+                <td colSpan="7" style={{ textAlign: 'center' }}>
                   No hay accidentes registrados
                 </td>
               </tr>
@@ -312,18 +235,13 @@ const AccidenteView = () => {
               accidentes.map((accidente) => (
                 <tr key={accidente.id}>
                   <td>{accidente.id}</td>
-                  <td>{getEmpleadoNombre(accidente.empleado_id)}</td>
-                  <td>{accidente.fecha}</td>
-                  <td>{getTipoAccidenteLabel(accidente.tipo_accidente)}</td>
+                  <td>{accidente.empleado_nombre}</td>
+                  <td>{accidente.tipo_accidente}</td>
+                  <td>{accidente.fecha_incidente}</td>
                   <td style={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {accidente.descripcion}
+                    {accidente.descripcion || '-'}
                   </td>
-                  <td>
-                    <span style={getGravedadClass(accidente.gravedad)}>
-                      {getGravedadLabel(accidente.gravedad)}
-                    </span>
-                  </td>
-                  <td>{getEstadoLabel(accidente.estado)}</td>
+                  <td>{accidente.ubicacion || '-'}</td>
                   <td>
                     <button
                       className="btn btn-edit"

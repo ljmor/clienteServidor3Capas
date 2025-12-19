@@ -19,9 +19,9 @@ services:
       dockerfile: Dockerfile
     container_name: limpieza_backend
     ports:
-      - "5001:5001"
+      - "3001:3001"
     environment:
-      - PORT=5001
+      - PORT=3001
       - FLASK_ENV=development
       - SQLALCHEMY_DATABASE_URI=sqlite:///limpieza_empresas.db
     volumes:
@@ -40,10 +40,10 @@ services:
       dockerfile: Dockerfile
     container_name: limpieza_frontend
     ports:
-      - "3001:3001"
+      - "5001:5001"
     environment:
-      - REACT_APP_API_URL=http://localhost:5001/api
-      - PORT=3001
+      - REACT_APP_API_URL=http://localhost:3001/api
+      - PORT=5001
     volumes:
       - ./frontend:/app
       - /app/node_modules

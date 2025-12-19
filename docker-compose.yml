@@ -1,18 +1,8 @@
 version: '3.8'
 
 services:
-  # Tier 3: Base de Datos
-  database:
-    image: sqlite:latest
-    container_name: limpieza_db
-    volumes:
-      - ./database:/data
-    networks:
-      - app-network
-    # Nota: SQLite no requiere un contenedor separado, pero se incluye para demostrar la separación de tiers
-    # En producción, usar PostgreSQL o MySQL
-
   # Tier 2: Backend (Lógica de Negocio)
+  # Nota: SQLite se ejecuta como archivo dentro del backend, no requiere contenedor separado
   backend:
     build:
       context: ./backend
@@ -27,8 +17,6 @@ services:
     volumes:
       - ./backend:/app
       - ./database:/app/database
-    depends_on:
-      - database
     networks:
       - app-network
     command: python run.py
